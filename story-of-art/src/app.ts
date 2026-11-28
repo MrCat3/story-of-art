@@ -1,13 +1,20 @@
-import { chapters, getChapter } from "./data/chapters";
+import { chapters } from "./data/chapters";
 import {
-  boundaries,
-  comparisons,
-  glossary,
-  museums,
-} from "./data/derivatives";
-import { parts, site } from "./data/meta";
-import { getWork } from "./data/works";
+  allParts,
+  boundaryText,
+  chapterText,
+  comparisonText,
+  glossaryText,
+  museumText,
+  partText,
+  siteText,
+  workText,
+} from "./i18n/copy";
+import { readLang, writeLang, type Lang } from "./i18n/locale";
+import { glosses, ui } from "./i18n/ui";
 import { getImageCredit, imageSrc } from "./lib/images";
+
+let lang: Lang = "zh";
 
 type Route =
   | { name: "home" }
@@ -28,30 +35,37 @@ function parseRoute(): Route {
 }
 
 function chapterAccession(id: string) {
-  if (id === "intro") return "READ · 导论";
+  const copy = ui[lang];
+  if (id === "intro") return copy.introAccession;
   return `READ · ${id.replace("c", "").padStart(2, "0")}`;
 }
 
-function chapterListLabel(id: string, ch: ReturnType<typeof getChapter>) {
-  if (id === "intro") return "导论";
+function chapterListLabel(id: string, title: string) {
+  const copy = ui[lang];
+  if (id === "intro") return copy.introLabel;
   const num = id.replace("c", "");
-  return `${num}. ${ch.title}`;
+  return `${num}. ${title}`;
 }
 
 function topbar(route: Route) {
+  const copy = ui[lang];
   const home = route.name === "home" || route.name === "part" || route.name === "read";
   const derive = route.name === "derive";
   return `<header class="topbar">
-    <a class="brand" href="#home">${site.title}</a>
+    <a class="brand" href="#home">${siteText(lang).title}</a>
     <nav class="topnav">
-      <a class="${home ? "active" : ""}" href="#home">入门</a>
-      <a class="${derive ? "active" : ""}" href="#derive">衍生</a>
+      <a class="${home ? "active" : ""}" href="#home">${copy.home}</a>
+      <a class="${derive ? "active" : ""}" href="#derive">${copy.derive}</a>
+      <span class="lang">
+        <button type="button" data-lang="zh" class="${lang === "zh" ? "active" : ""}" aria-pressed="${lang === "zh"}">CN</button>
+        <button type="button" data-lang="en" class="${lang === "en" ? "active" : ""}" aria-pressed="${lang === "en"}">EN</button>
+      </span>
     </nav>
   </header>`;
 }
 
 function oneLine(id: string) {
-  const chapter = getChapter(id);
+  const chapter = chapterText(id, lang);
   if (chapter.teaser) return chapter.teaser;
   const sentence = chapter.paragraphs[0] ?? "";
   return sentence.length > 36 ? `${sentence.slice(0, 36)}…` : sentence;
@@ -60,29 +74,6 @@ function oneLine(id: string) {
 function escapeHtml(text: string) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
-
-const glosses: [string, string][] = [
-  ["抽象表现主义", "靠泼洒颜料的动作来画，不画一个认得出的东西"],
-  ["飞扶壁", "墙外面撑住屋顶的石头架子"],
-  ["烟熏法", "轮廓不画死，颜色慢慢化开"],
-  ["消失点", "近大远小的线远远交在一起的那个点"],
-  ["湿壁画", "趁墙灰还湿的时候画上去"],
-  ["祭坛画", "放在教堂祭坛上、常有好几联的画"],
-  ["对立平衡", "一边用力、另一边放松，身体才站得住"],
-  ["至上主义", "只留最简单的形状，比如一块黑"],
-  ["短缩", "近处画大、远处画小，比如脚比头大"],
-  ["立体派", "把物体拆成能同时看见的几个面"],
-  ["野兽派", "颜色很冲，不太管物体本来的颜色"],
-  ["圣像", "给人对着祈祷的宗教像"],
-  ["图式", "一套先学会、以后可以改的画法"],
-  ["沙龙", "当时公开挂画、让大家来看的展览"],
-  ["巴洛克", "约十七世纪天主教地区流行的戏剧化风格：光、动势、情感冲击"],
-  ["洛可可", "十八世纪宫廷的轻巧装饰风格"],
-  ["木版", "在木板上刻图，再印到纸上"],
-  ["铜版", "在铜板上刻图，再印到纸上"],
-  ["丝网", "用网版把颜色印上去，能重复印很多张"],
-  ["波普", "把广告、明星照片这些大众图像做成画"],
-];
 
 function replacePlainOnce(html: string, term: string, replacement: string) {
   let from = 0;
@@ -101,7 +92,7 @@ function replacePlainOnce(html: string, term: string, replacement: string) {
 
 function annotate(html: string, seen: Set<string>) {
   let next = html;
-  const ordered = [...glosses].sort((a, b) => b[0].length - a[0].length);
+  const ordered = [...glosses[lang]].sort((a, b) => b[0].length - a[0].length);
   for (const [term, note] of ordered) {
     if (seen.has(term) || !next.includes(term)) continue;
     const safeNote = escapeHtml(note).replace(/"/g, "&quot;");
@@ -153,13 +144,20 @@ function withMarks(text: string, marks: string[] = [], seen?: Set<string>) {
 function usefulCreditText(value: string | undefined): string | null {
   if (!value) return null;
   const text = value.replace(/\s+/g, " ").trim();
-  if (!text || text === "未注明") return null;
+  if (!text || text === ui.zh.unspecified || text === ui.en.unspecified) return null;
   if (/^unknown(\s+(author|artist))+$/i.test(text)) return null;
   return text;
 }
 
+function localizeNote(note: string | undefined) {
+  if (!note) return note;
+  if (lang === "en" && note === ui.zh.useNote) return ui.en.useNote;
+  return note;
+}
+
 function workCard(id: string, seen?: Set<string>) {
-  const work = getWork(id);
+  const copy = ui[lang];
+  const work = workText(id, lang);
   const src = imageSrc(id);
   const credit = getImageCredit(id);
   const dims =
@@ -169,15 +167,15 @@ function workCard(id: string, seen?: Set<string>) {
   const img = src
     ? `<img src="${src}" alt="${work.title}"${dims} loading="lazy" />`
     : work.linkOnly
-      ? `<div class="work-missing">用章末的链接看这件作品。</div>`
-      : `<div class="work-missing">本地暂无图。可到博物馆开放收藏搜索「${work.title}」。</div>`;
+      ? `<div class="work-missing">${copy.missingImageLink}</div>`
+      : `<div class="work-missing">${copy.missingImageSearch(work.title)}</div>`;
   const source = credit?.commonsPage
-    ? `<a href="${credit.commonsPage}" target="_blank" rel="noopener">图源</a>`
+    ? `<a href="${credit.commonsPage}" target="_blank" rel="noopener">${copy.source}</a>`
     : "";
   const creditBits = [
     usefulCreditText(credit?.artist),
     usefulCreditText(credit?.credit),
-    usefulCreditText(credit?.useNote),
+    usefulCreditText(localizeNote(credit?.useNote)),
     usefulCreditText(credit?.license),
   ]
     .filter((part): part is string => Boolean(part))
@@ -192,7 +190,7 @@ function workCard(id: string, seen?: Set<string>) {
   return `<figure class="inline-work" id="work-${id}">
     ${img}
     <figcaption>
-      <span class="work-kicker">作品</span>
+      <span class="work-kicker">${copy.work}</span>
       <span class="work-title">${work.title}</span>
       <span class="work-meta">${work.artist} · ${work.year} · ${work.place}</span>
       ${prose.map((part) => `<p>${withMarks(part, [], seen)}</p>`).join("")}
@@ -202,21 +200,26 @@ function workCard(id: string, seen?: Set<string>) {
 }
 
 function chapterNav(currentId: string) {
+  const copy = ui[lang];
   const index = chapters.findIndex((c) => c.id === currentId);
   const prev = index > 0 ? chapters[index - 1] : null;
   const next = index < chapters.length - 1 ? chapters[index + 1] : null;
+  const prevTitle = prev ? chapterText(prev.id, lang).title : "";
+  const nextTitle = next ? chapterText(next.id, lang).title : "";
   return `<nav class="chapter-nav">
-    ${prev ? `<a href="#read/${prev.id}">上一章：${prev.title}</a>` : "<span></span>"}
-    ${next ? `<a href="#read/${next.id}">下一章：${next.title}</a>` : "<span></span>"}
+    ${prev ? `<a href="#read/${prev.id}">${copy.prev}：${prevTitle}</a>` : "<span></span>"}
+    ${next ? `<a href="#read/${next.id}">${copy.next}：${nextTitle}</a>` : "<span></span>"}
   </nav>`;
 }
 
 function renderHome() {
-  const thread = parts
+  const copy = ui[lang];
+  const site = siteText(lang);
+  const thread = allParts(lang)
     .map((part, index) => {
       const start =
         index === 0
-          ? `<a class="thread-start" href="#read/intro">从导论开始</a>`
+          ? `<a class="thread-start" href="#read/intro">${copy.startIntro}</a>`
           : "";
       return `<li>
         <a class="thread-link" href="#part/${part.id}">
@@ -229,22 +232,23 @@ function renderHome() {
     .join("");
 
   return `<div class="page-home">
-    <p class="book-kicker">贡布里希 · 范景中译</p>
-    <h1>艺术的故事</h1>
+    <p class="book-kicker">${copy.kicker}</p>
+    <h1>${site.bookTitle}</h1>
     <ol class="thread">${thread}</ol>
   </div>`;
 }
 
 function renderPart(partId: number) {
-  const part = parts.find((p) => p.id === partId);
+  const copy = ui[lang];
+  const part = partText(partId, lang);
   if (!part) return renderHome();
 
   const rows = part.chapters
     .map((id) => {
-      const ch = getChapter(id);
+      const ch = chapterText(id, lang);
       return `<li>
         <a class="toc-row" href="#read/${id}">
-          <span class="toc-name">${chapterListLabel(id, ch)}</span>
+          <span class="toc-name">${chapterListLabel(id, ch.title)}</span>
           <span class="toc-line">${oneLine(id)}</span>
         </a>
       </li>`;
@@ -252,9 +256,9 @@ function renderPart(partId: number) {
     .join("");
 
   return `<article class="sheet">
-    <p class="crumb"><a href="#home">全书</a></p>
+    <p class="crumb"><a href="#home">${copy.contents}</a></p>
     <header class="sheet-head">
-      <p class="book-kicker">第 ${partId} 段 · ${part.subtitle}</p>
+      <p class="book-kicker">${copy.partKicker(partId, part.subtitle)}</p>
       <h1>${part.title}</h1>
       <p class="deck">${part.blurb}</p>
     </header>
@@ -263,20 +267,22 @@ function renderPart(partId: number) {
 }
 
 function renderMissing(id: string) {
-  const label = id ? escapeHtml(id) : "（空）";
+  const copy = ui[lang];
+  const label = id ? escapeHtml(id) : copy.missingEmpty;
   return `<article class="sheet">
-    <p class="crumb"><a href="#home">全书</a></p>
+    <p class="crumb"><a href="#home">${copy.contents}</a></p>
     <header class="sheet-head">
       <p class="book-kicker">READ</p>
-      <h1>没有这一章</h1>
+      <h1>${copy.missingTitle}</h1>
     </header>
-    <p class="deck">地址里的「${label}」对不上这本书的章节。从全书重新选。</p>
+    <p class="deck">${copy.missingDeck(label)}</p>
   </article>`;
 }
 
 function renderChapter(id: string) {
-  const chapter = getChapter(id);
-  const part = parts.find((item) => item.id === chapter.part);
+  const copy = ui[lang];
+  const chapter = chapterText(id, lang);
+  const part = partText(chapter.part, lang);
   const marks = chapter.marks ?? [];
   const inserts = new Map<number, string[]>();
   for (const insert of chapter.inserts ?? []) {
@@ -309,13 +315,13 @@ function renderChapter(id: string) {
 
   const moreLooking = chapter.workIds
     .map((workId) => {
-      const work = getWork(workId);
+      const work = workText(workId, lang);
       const credit = getImageCredit(workId);
       const q = encodeURIComponent(work.query ?? work.title);
       const arts = `https://artsandculture.google.com/search?q=${q}`;
       const wiki = `https://www.wikiart.org/en/search/${q}`;
       const commons = credit?.commonsPage
-        ? `<a href="${credit.commonsPage}" target="_blank" rel="noopener">图源</a>`
+        ? `<a href="${credit.commonsPage}" target="_blank" rel="noopener">${copy.source}</a>`
         : "";
       return `<li>
         <span>${escapeHtml(work.title)}</span>
@@ -327,16 +333,16 @@ function renderChapter(id: string) {
     .join("");
 
   return `<article class="sheet sheet-chapter">
-    <p class="crumb"><a href="#home">全书</a> / <a href="#part/${chapter.part}">${part?.title ?? ""}</a></p>
+    <p class="crumb"><a href="#home">${copy.contents}</a> / <a href="#part/${chapter.part}">${part?.title ?? ""}</a></p>
     <header class="sheet-head">
       <p class="book-kicker">${chapterAccession(id)} · ${chapter.when}</p>
       <h1>${chapter.title}</h1>
     </header>
     <div class="essay">${body.join("")}</div>
     <section class="afterword">
-      <h2>衍生</h2>
+      <h2>${copy.afterword}</h2>
       ${aside}
-      <h2>继续看图</h2>
+      <h2>${copy.keepLooking}</h2>
       <ul class="more-looking">${moreLooking}</ul>
     </section>
     ${chapterNav(id)}
@@ -348,60 +354,84 @@ function chapterForWork(workId: string) {
 }
 
 function renderDerive() {
-  const pairs = comparisons
+  const copy = ui[lang];
+  const pairs = comparisonText(lang)
     .map(
       (c) => `<article class="pair-card">
       <h3>${c.title}</h3>
       <p>${c.prompt}</p>
       <div class="pair-links">
-        <a href="#read/${chapterForWork(c.a)}">看 ${getWork(c.a).title}</a>
-        <a href="#read/${chapterForWork(c.b)}">看 ${getWork(c.b).title}</a>
+        <a href="#read/${chapterForWork(c.a)}">${copy.seeWork} ${workText(c.a, lang).title}</a>
+        <a href="#read/${chapterForWork(c.b)}">${copy.seeWork} ${workText(c.b, lang).title}</a>
       </div>
     </article>`,
     )
     .join("");
 
-  const terms = glossary
+  const terms = glossaryText(lang)
     .map((g) => `<dt>${g.term}</dt><dd>${g.def}</dd>`)
     .join("");
 
   return `<article class="sheet">
-      <h1>衍生</h1>
-      <section class="block"><h2>对照看图</h2><div class="pair-grid">${pairs}</div></section>
-      <section class="block"><h2>小词典</h2><dl class="glossary">${terms}</dl></section>
-      <section class="block"><h2>书的边界</h2><ul>${boundaries.map((b) => `<li>${b}</li>`).join("")}</ul></section>
-      <section class="block"><h2>继续看图</h2><ul class="museum-list">${museums.map((m) => `<li><a href="${m.url}" target="_blank" rel="noopener">${m.name}</a></li>`).join("")}</ul></section>
+      <h1>${copy.derive}</h1>
+      <section class="block"><h2>${copy.compareHeading}</h2><div class="pair-grid">${pairs}</div></section>
+      <section class="block"><h2>${copy.glossaryHeading}</h2><dl class="glossary">${terms}</dl></section>
+      <section class="block"><h2>${copy.boundariesHeading}</h2><ul>${boundaryText(lang).map((b) => `<li>${b}</li>`).join("")}</ul></section>
+      <section class="block"><h2>${copy.keepLooking}</h2><ul class="museum-list">${museumText(lang).map((m) => `<li><a href="${m.url}" target="_blank" rel="noopener">${m.name}</a></li>`).join("")}</ul></section>
   </article>`;
 }
 
+function applyDocument(title: string) {
+  const site = siteText(lang);
+  document.title = title;
+  document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+  const desc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (desc) desc.content = site.description;
+}
+
+function bindLang(root: HTMLElement) {
+  for (const button of root.querySelectorAll<HTMLButtonElement>("[data-lang]")) {
+    button.addEventListener("click", () => {
+      const next = button.dataset.lang === "en" ? "en" : "zh";
+      if (next === lang) return;
+      writeLang(next);
+      render();
+    });
+  }
+}
+
 export function render() {
+  lang = readLang();
   const route = parseRoute();
   const app = document.querySelector<HTMLElement>("#app");
   if (!app) return;
+  const site = siteText(lang);
+  const copy = ui[lang];
 
   let body = "";
   if (route.name === "read") {
     try {
-      getChapter(route.id);
+      chapterText(route.id, lang);
       body = renderChapter(route.id);
-      document.title = `${getChapter(route.id).title} · 艺术的故事`;
+      applyDocument(`${chapterText(route.id, lang).title} · ${copy.bookTitleSuffix}`);
     } catch {
       body = renderMissing(route.id);
-      document.title = `没有这一章 · ${site.title}`;
+      applyDocument(`${copy.missingTitle} · ${site.title}`);
     }
   } else if (route.name === "part") {
     body = renderPart(route.id);
-    document.title = `第 ${route.id} 段 · ${site.title}`;
+    applyDocument(`${copy.partKicker(route.id, partText(route.id, lang)?.subtitle ?? "")} · ${site.title}`);
   } else if (route.name === "derive") {
     body = renderDerive();
-    document.title = `衍生学习 · ${site.title}`;
+    applyDocument(`${copy.deriveTitle} · ${site.title}`);
   } else {
     body = renderHome();
-    document.title = site.title;
+    applyDocument(site.title);
   }
 
   app.className = "app";
   app.innerHTML = `${topbar(route)}${body}`;
+  bindLang(app);
   bindTerms(app);
   scrollToStart();
 }
