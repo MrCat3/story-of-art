@@ -10,25 +10,25 @@ export const siteEn: SiteText = {
 
 export const partsEn: Record<number, PartText> = {
   1: {
-    title: "What images are for",
+    title: "What Images Are For",
     subtitle: "From caves to Rome, and the split between East and West",
     blurb:
       "Who images served first: hunting and ritual, kingship and permanence, temples and empire. Prehistory, Egypt and Greece, Rome and Byzantium, and Islam and China. Perspective and a personal style are not here yet.",
   },
   2: {
-    title: "Church, court, and town",
+    title: "Church, Court, and Town",
     subtitle: "The Middle Ages to the fifteenth century",
     blurb:
-      "Church doorways and stained glass, Gothic pointed arches, commissions from city merchants and dukes, until the fifteenth century, when the North and Italy each “conquer the real” in their own way.",
+      "Church doorways and stained glass, Gothic pointed arches, commissions from city merchants and dukes, until the fifteenth century, when the North and Italy each find their own way of making things look real.",
   },
   3: {
-    title: "Harmony, crisis, and looking again",
+    title: "Harmony, Crisis, and Looking Again",
     subtitle: "The sixteenth to the eighteenth century",
     blurb:
       "The High Renaissance, Venetian color, the crisis after the Reformation, Baroque drama and Dutch daily life, through the reason and satire of the Enlightenment.",
   },
   4: {
-    title: "After the tradition breaks",
+    title: "After the Tradition Breaks",
     subtitle: "The nineteenth and twentieth centuries",
     blurb:
       "Revolution and Romanticism, Impressionism and Cézanne, modernist experiment, and what Gombrich calls a story without an ending.",
@@ -37,23 +37,23 @@ export const partsEn: Record<number, PartText> = {
 
 export const comparisonsEn: ComparisonText[] = [
   {
-    title: "Lasting vs telling",
+    title: "Lasting vs Telling",
     prompt: "The Egyptian seated statue and the Standard of Ur: which one fears time more, and which one fears being unclear?",
   },
   {
-    title: "Formula vs moment",
+    title: "Formula vs Moment",
     prompt: "Compare how the two figures stand: which one is more a type, and which one is more this moment?",
   },
   {
-    title: "Sacred plane vs perspectival space",
+    title: "Sacred Plane vs Perspectival Space",
     prompt: "Mosaic and mural: do you want to walk in, or stop outside and pray?",
   },
   {
-    title: "Theater of light vs a quiet mirror",
+    title: "Theater of Light vs a Quiet Mirror",
     prompt: "Caravaggio and Vermeer: is the light making an event, or describing an ordinary day?",
   },
   {
-    title: "Recording vs building",
+    title: "Recording vs Building",
     prompt: "Impressionism catches one glance; Cézanne rebuilds. Which picture is more “finished”? By what standard?",
   },
 ];
@@ -61,7 +61,7 @@ export const comparisonsEn: ComparisonText[] = [
 export const glossaryEn: GlossaryText[] = [
   {
     term: "perspective",
-    def: "A set of methods for making depth and space on a flat surface. Renaissance Italy wrote it down as a theory. The North reached the real in its own way.",
+    def: "A set of methods for making depth and space on a flat surface. Renaissance Italy wrote it down as a theory. The North reached a likeness in its own way.",
   },
   {
     term: "Baroque",

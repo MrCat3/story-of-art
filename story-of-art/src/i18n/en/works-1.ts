@@ -443,7 +443,7 @@ export const works1: Record<string, WorkText> = {
     style:
       "The lines of the architecture meet at one point, as if a chapel had been cut open in the wall. God, Christ, and the donors are separated in depth. The epitaph reads: I once was as you are, and you will be as I am.",
     inBook:
-      "Gombrich uses it to mark the start of the conquest of the real. Perspective here builds a space a person could stand inside.",
+      "Gombrich uses it to mark the start of the conquest of likeness. Perspective here builds a space a person could stand inside.",
   },
   donatello: {
     title: "David",
@@ -465,9 +465,9 @@ export const works1: Record<string, WorkText> = {
     context:
       "An oil painting on panel by Jan van Eyck, dated 1434, now in the National Gallery, London. A couple stands in a room. The convex mirror behind them reflects figures in the doorway. The painter's signature is on the wall.",
     style:
-      "Oil paint fixes the brass chandelier, the dog, the shoes, and the tiny people in the mirror, each one distinct. The space is not the single-point perspective of an Italian treatise. Light and objects establish the real on their own.",
+      "Oil paint fixes the brass chandelier, the dog, the shoes, and the tiny people in the mirror, each one distinct. The space is not the single-point perspective of an Italian treatise. Light and objects establish the likeness on their own.",
     inBook:
-      "The North could conquer the real without waiting for Florentine perspective. Gombrich uses this picture to show that there were two roads.",
+      "The North could make things look real without waiting for Florentine perspective. Gombrich uses this picture to show that there were two roads.",
   },
   botticelli: {
     title: "Birth of Venus",
@@ -527,7 +527,7 @@ export const works1: Record<string, WorkText> = {
     style:
       "The shepherds' faces are rough, and each one is individual. The angels and the Virgin are still finely worked. Flowers and sheaves of wheat are painted like still life. Scale is not fully consistent. Inside the devotion there is a kind of unease.",
     inBook:
-      "Gombrich uses it to show that innovation in the North brings tension with it, and not only a finer account of the real.",
+      "Gombrich uses it to show that innovation in the North brings tension with it, and not only a finer account of appearances.",
   },
   bosch: {
     title: "The Garden of Earthly Delights",

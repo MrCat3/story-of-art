@@ -68,14 +68,26 @@ function oneLine(id: string) {
   const chapter = chapterText(id, lang);
   if (chapter.teaser) return chapter.teaser;
   const sentence = chapter.paragraphs[0] ?? "";
-  return sentence.length > 36 ? `${sentence.slice(0, 36)}…` : sentence;
+  if (lang === "zh") {
+    return sentence.length > 36 ? `${sentence.slice(0, 36)}…` : sentence;
+  }
+  const limit = 84;
+  if (sentence.length <= limit) return sentence;
+  const slice = sentence.slice(0, limit);
+  const space = slice.lastIndexOf(" ");
+  const end = space > 48 ? space : limit;
+  return `${sentence.slice(0, end).replace(/[\s,;:]+$/u, "")}…`;
 }
 
 function escapeHtml(text: string) {
   return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function replacePlainOnce(html: string, term: string, replacement: string) {
+function isWordChar(char: string) {
+  return /[A-Za-z0-9]/.test(char);
+}
+
+function replacePlainOnce(html: string, term: string, replacement: string, wholeWord: boolean) {
   let from = 0;
   while (from < html.length) {
     const idx = html.indexOf(term, from);
@@ -84,6 +96,14 @@ function replacePlainOnce(html: string, term: string, replacement: string) {
     if (before.lastIndexOf("<") > before.lastIndexOf(">")) {
       from = idx + term.length;
       continue;
+    }
+    if (wholeWord) {
+      const prev = idx > 0 ? html[idx - 1] : "";
+      const next = html[idx + term.length] ?? "";
+      if (isWordChar(prev) || isWordChar(next)) {
+        from = idx + term.length;
+        continue;
+      }
     }
     return html.slice(0, idx) + replacement + html.slice(idx + term.length);
   }
@@ -97,7 +117,7 @@ function annotate(html: string, seen: Set<string>) {
     if (seen.has(term) || !next.includes(term)) continue;
     const safeNote = escapeHtml(note).replace(/"/g, "&quot;");
     const button = `<button type="button" class="term" data-note="${safeNote}" aria-expanded="false">${term}</button>`;
-    const replaced = replacePlainOnce(next, term, button);
+    const replaced = replacePlainOnce(next, term, button, lang === "en");
     if (replaced === next) continue;
     next = replaced;
     seen.add(term);
@@ -124,7 +144,8 @@ function bindTerms(root: HTMLElement) {
       }
       const note = document.createElement("span");
       note.className = "gloss";
-      note.textContent = `（${button.dataset.note ?? ""}）`;
+      const wrap = lang === "en" ? ["(", ")"] : ["（", "）"];
+      note.textContent = `${wrap[0]}${button.dataset.note ?? ""}${wrap[1]}`;
       button.after(note);
       button.setAttribute("aria-expanded", "true");
     });

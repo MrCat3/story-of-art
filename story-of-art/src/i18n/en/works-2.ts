@@ -467,7 +467,7 @@ export const works2: Record<string, WorkText> = {
     style:
       "Oil paint makes grass, jewels, cloth, and the distant city all clear. There are many figures, and they can still be read in order from the Lamb and from God above. True detail serves a religious vision.",
     inBook:
-      "This is the great northern work of conquering the real. Gombrich uses van Eyck to show that the world can be pinned down by light and objects themselves, without first writing an Italian treatise on perspective.",
+      "This is the great northern work of making things look real. Gombrich uses van Eyck to show that the world can be pinned down by light and objects themselves, without first writing an Italian treatise on perspective.",
   },
   "last-supper": {
     title: "The Last Supper",
