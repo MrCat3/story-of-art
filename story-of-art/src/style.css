@@ -42,6 +42,22 @@ a:focus-visible { outline: 2px solid var(--ribbon); outline-offset: 3px; }
 .brand { font-weight: 500; text-decoration: none; }
 .topnav a { margin-left: 1.25rem; text-decoration: none; color: var(--quiet); }
 .topnav a.active { color: var(--ink); }
+.lang { margin-left: 1.25rem; }
+.lang button {
+  font: inherit;
+  color: var(--quiet);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.lang button + button::before {
+  content: "/";
+  margin: 0 0.35rem;
+  color: var(--quiet);
+}
+.lang button.active { color: var(--ink); }
+.lang button:focus-visible { outline: 2px solid var(--ribbon); outline-offset: 3px; }
 
 .page-home,
 .sheet {
