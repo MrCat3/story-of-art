@@ -46,11 +46,11 @@ export const ui = {
     missingTitle: "No such chapter",
     missingEmpty: "(empty)",
     missingDeck: (id: string) =>
-      `“${id}” does not match a chapter in this guide. Choose again from the contents.`,
+      `'${id}' does not match a chapter in this guide. Choose again from the contents.`,
     missingImageLink: "Use the links at the end of the chapter to see this work.",
     missingImageSearch: (title: string) =>
-      `No local image yet. Search open museum collections for “${title}”.`,
-    afterword: "More",
+      `No local image yet. Search open museum collections for '${title}'.`,
+    afterword: "Further study",
     keepLooking: "Keep looking",
     seeWork: "See",
     compareHeading: "Compare",
@@ -97,7 +97,7 @@ export const glosses: { zh: GlossPair[]; en: GlossPair[] } = {
     ["Suprematism", "Only the simplest shapes remain, such as one black square"],
     ["foreshortening", "What is near is drawn larger, as when the feet are bigger than the head"],
     ["Cubism", "An object split into several planes that can be seen at once"],
-    ["Fauvism", "Color pushed hard, with little regard for the object’s local color"],
+    ["Fauvism", "Color pushed hard, with little regard for the object's local color"],
     ["icon", "A religious image people pray before"],
     ["schema", "A way of drawing learned first, and changed later"],
     ["Salon", "The public exhibition where pictures were hung for anyone admitted to see"],

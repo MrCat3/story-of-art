@@ -1,11 +1,11 @@
 import type { ComparisonText, GlossaryText, PartText, SiteText } from "../types";
 
 export const siteEn: SiteText = {
-  title: "The Story of Art · A beginner’s guide",
-  subtitle: "A study frame beside Gombrich’s The Story of Art (Fan Jingzhong’s Chinese translation)",
+  title: "The Story of Art · A beginner's guide",
+  subtitle: "A study frame beside Gombrich's The Story of Art (Fan Jingzhong's Chinese translation)",
   bookTitle: "The Story of Art",
   description:
-    "A beginner’s guide to Gombrich’s The Story of Art: each chapter condensed, works to look at, exercises, and further study.",
+    "A beginner's guide to Gombrich's The Story of Art: each chapter condensed, works to look at, exercises, and further study.",
 };
 
 export const partsEn: Record<number, PartText> = {
@@ -54,7 +54,7 @@ export const comparisonsEn: ComparisonText[] = [
   },
   {
     title: "Recording vs Building",
-    prompt: "Impressionism catches one glance; Cézanne rebuilds. Which picture is more “finished”? By what standard?",
+    prompt: "Impressionism catches one glance; Cézanne rebuilds. Which picture is more 'finished'? By what standard?",
   },
 ];
 
@@ -69,7 +69,7 @@ export const glossaryEn: GlossaryText[] = [
   },
   {
     term: "Rococo",
-    def: "The light decorative manner of eighteenth-century courts. When this guide talks about Watteau’s picture, it is describing a pleasure that already carries a farewell. That is a reading of one painting, not the general name for Rococo.",
+    def: "The light decorative manner of eighteenth-century courts. When this guide talks about Watteau's picture, it is describing a pleasure that already carries a farewell. That is a reading of one painting, not the general name for Rococo.",
   },
   {
     term: "Impressionism",
